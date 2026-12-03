@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHRINKR — Short Links, Real-Time Clicks</title>
+  <link rel="icon" type="image/png" href="/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="ambient-mesh" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <nav class="nav-container" aria-label="Main navigation">
+      <a href="/" class="brand" aria-label="SHRINKR Home">
+        <img src="/logo.png" alt="SHRINKR." class="brand-logo" />
+      </a>
+
+      <div class="nav-notch" role="navigation" aria-label="Primary sections">
+        <a href="#shorten-section" class="notch-btn is-active">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+          </svg>
+          <span>Shorten</span>
+        </a>
+        <a href="#links-section" class="notch-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10" />
+            <line x1="12" y1="20" x2="12" y2="4" />
+            <line x1="6" y1="20" x2="6" y2="14" />
+          </svg>
+          <span>Links</span>
+        </a>
+        <a href="#features-section" class="notch-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+          </svg>
+          <span>Features</span>
+        </a>
+        <a href="#use-cases-section" class="notch-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+          </svg>
+          <span>Use Cases</span>
+        </a>
+        <a href="#faq-section" class="notch-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+          <span>FAQs</span>
+        </a>
+      </div>
+
+      <button type="button" id="quick-create-btn" class="flow-btn flow-btn-sm" title="Focus URL input (Press /)">
+        <svg class="flow-arr-left" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12" />
+          <polyline points="12 5 19 12 12 19" />
+        </svg>
+        <span class="flow-text">Create link</span>
+        <span class="flow-circle" aria-hidden="true"></span>
+        <svg class="flow-arr-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12" />
+          <polyline points="12 5 19 12 12 19" />
+        </svg>
+      </button>
+    </nav>
+  </header>
+
+  <section id="hero-section" class="hero-section">
+    <canvas id="truchet-canvas" class="truchet-canvas" aria-hidden="true"></canvas>
+    <div class="hero-vignette" aria-hidden="true"></div>
+
+    <div class="hero-content">
+      <h1 class="sr-only">Short links with superpowers.</h1>
+      <div class="hero-stroke-stack">
+        <div id="stroke-line-1" class="stroke-text-host"></div>
+        <div id="stroke-line-2" class="stroke-text-host"></div>
+        <div id="stroke-line-3" class="stroke-text-host"></div>
+      </div>
+      <p class="hero-subtitle hero-fade" style="--delay: 320ms">
+        Shrinkr turns long, messy URLs into memorable short links with custom aliases and instant click tracking.
+      </p>
+
+      <div class="hero-actions hero-fade" style="--delay: 420ms">
+        <button type="button" id="hero-cta-btn" class="flow-btn flow-btn-cobalt">
+          <svg class="flow-arr-left" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+          <span class="flow-text">Start shortening</span>
+          <span class="flow-circle" aria-hidden="true"></span>
+          <svg class="flow-arr-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+        </button>
+        <a href="#links-section" class="flow-btn">
+          <svg class="flow-arr-left" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+          <span class="flow-text">Browse links</span>
+          <span class="flow-circle" aria-hidden="true"></span>
+          <svg class="flow-arr-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+        </a>
+      </div>
+
+      <div class="hero-pillars hero-fade" style="--delay: 520ms" aria-label="Key capabilities">
+        <div class="pillar">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+          </svg>
+          <span>Instant 302 redirects</span>
+        </div>
+        <span class="pillar-sep" aria-hidden="true"></span>
+        <div class="pillar">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+          </svg>
+          <span>Custom short aliases</span>
+        </div>
+        <span class="pillar-sep" aria-hidden="true"></span>
+        <div class="pillar">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10" />
+            <line x1="12" y1="20" x2="12" y2="4" />
+            <line x1="6" y1="20" x2="6" y2="14" />
+          </svg>
+          <span>Live click analytics</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+
+    <section id="shorten-section" class="bento-frame" data-reveal>
+      <div class="card spotlight-card form-card" aria-labelledby="shorten-heading">
+        <h2 id="shorten-heading" class="sr-only">Shorten a URL</h2>
+        <form id="shorten-form" novalidate>
+          <div class="field-group">
+            <div class="label-row">
+              <label for="url-input">Destination URL</label>
+              <span id="url-hint" class="field-hint"></span>
+            </div>
+            <div class="custom-input-shell" id="url-shell">
+              <span class="input-leading-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="2" y1="12" x2="22" y2="12" />
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                </svg>
+              </span>
+              <input
+                id="url-input"
+                name="url"
+                type="url"
+                class="custom-input"
+                placeholder="https://example.com/very/long/url?with=parameters"
+                autocomplete="off"
+                required
+              />
+              <button type="button" id="paste-btn" class="input-trailing-btn" title="Paste from clipboard">
+                Paste
+              </button>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group flex-1">
+              <div class="label-row">
+                <label for="custom-code-input">
+                  Custom alias <span class="optional">(optional — 3 to 20 chars)</span>
+                </label>
+                <span id="alias-hint" class="field-hint"></span>
+              </div>
+              <div class="custom-prefix-shell" id="alias-shell">
+                <span class="prefix" id="origin-prefix">localhost:3000/</span>
+                <input
+                  id="custom-code-input"
+                  name="customCode"
+                  type="text"
+                  class="custom-input mono"
+                  placeholder="launch-2026"
+                  maxlength="20"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+
+            <button type="submit" id="submit-btn" class="btn-circle-pill">
+              <span class="btn-cp-bg" aria-hidden="true"></span>
+              <span class="btn-cp-label">Shrink URL</span>
+              <span class="btn-cp-circle" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </span>
+            </button>
+          </div>
+
+          <p id="form-error" class="error-msg" role="alert" hidden></p>
+        </form>
+
+        <div id="result-banner" class="result-banner" hidden>
+          <div class="result-info">
+            <span class="result-label">Short link ready</span>
+            <a id="result-link" href="#" target="_blank" rel="noopener noreferrer"></a>
+          </div>
+          <div class="result-actions">
+            <button type="button" id="copy-result-btn" class="btn-pill-accent">Copy link</button>
+            <a id="open-result-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-pill-outline">
+              Open
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                <polyline points="15 3 21 3 21 9" />
+                <line x1="10" y1="14" x2="21" y2="3" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="links-section" class="card list-card" data-reveal aria-labelledby="links-heading">
+      <div class="list-header">
+        <div>
+          <h2 id="links-heading">Your Links</h2>
+          <p class="list-subtitle">Manage shortened URLs and monitor click counts.</p>
+        </div>
+        <div class="list-controls">
+          <div class="custom-search-shell">
+            <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input id="search-input" type="search" class="custom-search-input" placeholder="Filter links..." aria-label="Filter links" />
+          </div>
+          <button type="button" id="refresh-btn" class="btn-pill-outline" title="Refresh click counts">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10" />
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+            </svg>
+            <span>Refresh</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="links-empty" class="empty-state" hidden>
+        <div class="empty-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+          </svg>
+        </div>
+        <p id="empty-title" class="empty-title">No links created yet</p>
+        <p id="empty-desc" class="empty-desc">Paste a destination URL above to generate your first short link.</p>
+      </div>
+
+      <ul id="links-list" class="links-list"></ul>
+    </section>
+
+    <section id="how-it-works" class="landing-section hiw-board" data-reveal aria-labelledby="hiw-heading">
+      <div class="section-head">
+        <span class="section-kicker">How it works</span>
+        <h2 id="hiw-heading">Three steps to a cleaner link.</h2>
+      </div>
+
+      <div class="hiw-stage" id="hiw-stage">
+        <svg class="hiw-connector-svg" id="hiw-connector-svg" aria-hidden="true">
+          <path id="hiw-connector-path" class="hiw-connector-path" d="" />
+        </svg>
+
+        <article class="hiw-pin-card hiw-card-1">
+          <span class="hiw-pin" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M16 3v2l-1 1v5l3 3v2h-5v5l-1 2-1-2v-5H6v-2l3-3V6L8 5V3h8z" />
+            </svg>
+          </span>
+          <div class="hiw-card-inner">
+            <span class="hiw-num">01</span>
+            <h3>Paste your URL</h3>
+            <p>Enter your long URL into the shortener.</p>
+          </div>
+        </article>
+
+        <article class="hiw-pin-card hiw-card-2">
+          <span class="hiw-pin is-cobalt" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M16 3v2l-1 1v5l3 3v2h-5v5l-1 2-1-2v-5H6v-2l3-3V6L8 5V3h8z" />
+            </svg>
+          </span>
+          <div class="hiw-card-inner">
+            <span class="hiw-num is-cobalt">02</span>
+            <h3>Get your short link</h3>
+            <p>Generate a clean, shareable link instantly.</p>
+          </div>
+        </article>
+
+        <article class="hiw-pin-card hiw-card-3">
+          <span class="hiw-pin" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M16 3v2l-1 1v5l3 3v2h-5v5l-1 2-1-2v-5H6v-2l3-3V6L8 5V3h8z" />
+            </svg>
+          </span>
+          <div class="hiw-card-inner">
+            <span class="hiw-num">03</span>
+            <h3>Track your clicks</h3>
+            <p>Monitor how many people visit your link.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="features-section" class="landing-section" data-reveal aria-labelledby="features-heading">
+      <div class="section-head">
+        <span class="section-kicker">Features</span>
+        <h2 id="features-heading">Everything you need to manage your links.</h2>
+      </div>
+
+      <div class="features-grid">
+        <article class="feature-cell row-top">
+          <div class="feature-cell-wash" aria-hidden="true"></div>
+          <div class="feature-cell-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+            </svg>
+          </div>
+          <div class="feature-cell-title">
+            <span class="feature-bar" aria-hidden="true"></span>
+            <h3>Custom Short Links</h3>
+          </div>
+          <p>Create memorable links with custom aliases between 3 and 20 characters, with instant availability checks.</p>
+        </article>
+
+        <article class="feature-cell row-top">
+          <div class="feature-cell-wash" aria-hidden="true"></div>
+          <div class="feature-cell-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+            </svg>
+          </div>
+          <div class="feature-cell-title">
+            <span class="feature-bar" aria-hidden="true"></span>
+            <h3>Real-Time Analytics</h3>
+          </div>
+          <p>Track clicks and monitor link performance every time a short URL is visited.</p>
+        </article>
+
+        <article class="feature-cell row-top">
+          <div class="feature-cell-wash" aria-hidden="true"></div>
+          <div class="feature-cell-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="14" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+            </svg>
+          </div>
+          <div class="feature-cell-title">
+            <span class="feature-bar" aria-hidden="true"></span>
+            <h3>Link Management</h3>
+          </div>
+          <p>View, filter, copy, and manage all your shortened links in one place.</p>
+        </article>
+
+        <article class="feature-cell row-bottom">
+          <div class="feature-cell-wash" aria-hidden="true"></div>
+          <div class="feature-cell-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
+          </div>
+          <div class="feature-cell-title">
+            <span class="feature-bar" aria-hidden="true"></span>
+            <h3>Fast Redirection</h3>
+          </div>
+          <p>Redirect users to their destination quickly via lightweight HTTP 302 responses.</p>
+        </article>
+
+        <article class="feature-cell row-bottom">
+          <div class="feature-cell-wash" aria-hidden="true"></div>
+          <div class="feature-cell-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+          </div>
+          <div class="feature-cell-title">
+            <span class="feature-bar" aria-hidden="true"></span>
+            <h3>Secure Links</h3>
+          </div>
+          <p>Keep your links safe with reliable HTTP/HTTPS URL validation and reserved-path checks.</p>
+        </article>
+
+        <article class="feature-cell row-bottom">
+          <div class="feature-cell-wash" aria-hidden="true"></div>
+          <div class="feature-cell-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="4 17 10 11 4 5" />
+              <line x1="12" y1="19" x2="20" y2="19" />
+            </svg>
+          </div>
+          <div class="feature-cell-title">
+            <span class="feature-bar" aria-hidden="true"></span>
+            <h3>Developer-Ready API</h3>
+          </div>
+          <p>Built for engineers with clean REST endpoints for creating, listing, and deleting links.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="use-cases-section" class="landing-section" data-reveal aria-labelledby="use-cases-heading">
+      <div class="section-head">
+        <span class="section-kicker">Use Cases</span>
+        <h2 id="use-cases-heading">One link. Endless possibilities.</h2>
+      </div>
+
+      <div class="uc-bento-grid">
+        <article class="uc-bento-card uc-span-4 uc-tinted">
+          <div class="uc-bento-body">
+            <div class="uc-bento-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="18" cy="5" r="3" />
+                <circle cx="6" cy="12" r="3" />
+                <circle cx="18" cy="19" r="3" />
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+              </svg>
+            </div>
+            <h3>Social Media</h3>
+            <p>Share clean links on Instagram, LinkedIn, and other platforms without long query strings.</p>
+          </div>
+          <div class="uc-media">
+            <img
+              src="/images/usecase-social.jpg"
+              alt="Minimalist social media link-sharing cards illustration"
+              loading="lazy"
+            />
+          </div>
+        </article>
+
+        <article class="uc-bento-card uc-span-2">
+          <div class="uc-bento-body">
+            <div class="uc-bento-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 3v18h18" />
+                <path d="M18 9l-5 5-4-4-3 3" />
+              </svg>
+            </div>
+            <h3>Marketing Campaigns</h3>
+            <p>Track the performance of promotional links.</p>
+          </div>
+          <div class="uc-media">
+            <img
+              src="https://images.unsplash.com/photo-1526628953301-3e589a6a8b74?auto=format&fit=crop&w=800&q=80"
+              alt="Analytics dashboard for marketing campaigns"
+              loading="lazy"
+            />
+          </div>
+        </article>
+
+        <article class="uc-bento-card uc-span-2">
+          <div class="uc-bento-body">
+            <div class="uc-bento-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="23 7 16 12 23 17 23 7" />
+                <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+              </svg>
+            </div>
+            <h3>Content Creators</h3>
+            <p>Share links to videos, blogs, and other content.</p>
+          </div>
+          <div class="uc-media">
+            <img
+              src="https://images.unsplash.com/photo-1764664035187-e89b27d54c7b?auto=format&fit=crop&w=800&q=80"
+              alt="Studio camera and microphone setup for content creators"
+              loading="lazy"
+            />
+          </div>
+        </article>
+
+        <article class="uc-bento-card uc-span-4 uc-tinted">
+          <div class="uc-bento-body">
+            <div class="uc-bento-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+              </svg>
+            </div>
+            <h3>Businesses</h3>
+            <p>Manage and monitor links for products, documentation, and team campaigns in one place.</p>
+          </div>
+          <div class="uc-media">
+            <img
+              src="https://images.unsplash.com/photo-1784729553968-07da5d7b7c99?auto=format&fit=crop&w=900&q=80"
+              alt="Business metrics and link performance workspace"
+              loading="lazy"
+            />
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="faq-section" class="landing-section faq-section" data-reveal aria-labelledby="faq-heading">
+      <div class="faq-head">
+        <h2 id="faq-heading">Frequently Asked Questions</h2>
+        <p class="faq-sub">
+          Here are some common questions and answers that you might encounter when using Shrinkr.<br />
+          If you don't find the answer you're looking for, feel free to check the API endpoints below.
+        </p>
+      </div>
+
+      <div class="faq-list">
+        <div class="faq-item">
+          <button type="button" class="faq-trigger" aria-expanded="false">
+            <span>What is a URL shortener?</span>
+            <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div class="faq-panel" hidden>
+            <p>A URL shortener takes a long, complex web address and converts it into a compact, easy-to-share link that automatically redirects visitors to the original destination.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-trigger" aria-expanded="false">
+            <span>How do I create a short URL?</span>
+            <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div class="faq-panel" hidden>
+            <p>Paste any valid <code>http://</code> or <code>https://</code> link into the Destination URL field, optionally enter a custom alias, and click <strong>Shrink URL</strong>. You can copy or open the generated short link right away.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-trigger" aria-expanded="true">
+            <span>Can I customize my shortened links?</span>
+            <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div class="faq-panel">
+            <p>Yes. Enter your preferred alias (3–20 characters using letters, numbers, hyphens, or underscores) in the Custom alias field. Shrinkr checks availability in real time and rejects reserved paths or duplicates.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-trigger" aria-expanded="false">
+            <span>Can I track how many people click my links?</span>
+            <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div class="faq-panel" hidden>
+            <p>Yes. Every time someone visits your short link, Shrinkr increments its click counter before redirecting them. You can view all click counts in the <strong>Your Links</strong> directory.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-trigger" aria-expanded="false">
+            <span>Do shortened links expire?</span>
+            <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div class="faq-panel" hidden>
+            <p>No. Created links are saved persistently in the backend store and remain active indefinitely until you explicitly delete them from your links list.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-trigger" aria-expanded="false">
+            <span>Is this URL shortener free?</span>
+            <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div class="faq-panel" hidden>
+            <p>Yes. Shrinkr is completely free and self-hosted, powered by Node.js and Express with zero external subscriptions required.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="footer-section" class="dot-footer" data-reveal>
+    <div class="dot-footer-top">
+      <span class="footer-legal">&copy; 2026 SHRINKR</span>
+      <button type="button" id="back-to-top-btn" class="back-top-link">
+        BACK TO TOP &uarr;
+      </button>
+    </div>
+    <div class="dot-footer-canvas-wrap">
+      <canvas id="dot-footer-canvas" class="dot-footer-canvas" aria-label="SHRINKR. animated dot-matrix logo"></canvas>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/vendor/gsap/gsap.min.js"></script>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

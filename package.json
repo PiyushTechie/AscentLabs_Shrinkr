@@ -1,0 +1,22 @@
+{
+  "name": "shrinkr",
+  "version": "1.0.0",
+  "description": "SHRINKR — A full-stack URL shortener with custom short codes and click tracking.",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test tests/api.test.js"
+  },
+  "keywords": [
+    "url-shortener",
+    "express",
+    "shrinkr"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.3.0",
+    "gsap": "^3.15.1"
+  }
+}
