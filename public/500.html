@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>500 — Server Error — SHRINKR.</title>
+  <link rel="icon" type="image/png" href="/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="error-body">
+  <main class="error-shell">
+    <div class="error-code-row" aria-label="500">
+      <span class="error-digit">5</span>
+      <span class="error-ghost" aria-hidden="true">
+        <svg width="86" height="96" viewBox="0 0 90 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path
+            d="M45 8C26 8 15 22 15 41V74C15 74 20 68 25 74C30 80 35 86 38 78C41 72 43 88 45 92C47 88 49 72 52 78C55 86 60 80 65 74C70 68 75 74 75 74V41C75 22 64 8 45 8Z"
+            fill="#F4F4F5"
+            stroke="#09090B"
+            stroke-width="2.2"
+            stroke-linejoin="round"
+          />
+          <path d="M32 33L39 40M39 33L32 40" stroke="#09090B" stroke-width="2.4" stroke-linecap="round" />
+          <path d="M51 33L58 40M58 33L51 40" stroke="#09090B" stroke-width="2.4" stroke-linecap="round" />
+          <path d="M39 50C42 47 48 47 51 50" stroke="#09090B" stroke-width="2" stroke-linecap="round" />
+          <path d="M26 58V67M64 58V67" stroke="#D4D4D8" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+      </span>
+      <span class="error-digit">0</span>
+    </div>
+
+    <h1 class="error-title">Oops! Server hiccup!</h1>
+    <p class="error-desc">Something unexpected went wrong on our end. Please try again in a moment.</p>
+
+    <div class="error-actions">
+      <a href="/" class="error-cta">Find shelter</a>
+    </div>
+
+    <details class="error-hint-details">
+      <summary>What means 500?</summary>
+      <p>HTTP 500 means the server encountered an unexpected error while processing your request.</p>
+    </details>
+  </main>
+</body>
+</html>

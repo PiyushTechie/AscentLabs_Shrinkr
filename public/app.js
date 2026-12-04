@@ -5,9 +5,62 @@ import { mountDotLogoFooter } from './dot-logo-footer.js';
 const form = document.getElementById('shorten-form');
 const urlInput = document.getElementById('url-input');
 const customCodeInput = document.getElementById('custom-code-input');
+const expirySelect = document.getElementById('expiry-select');
+const expiryDropdown = document.getElementById('expiry-dropdown');
+const expiryTrigger = document.getElementById('expiry-trigger');
+const expiryTriggerText = document.getElementById('expiry-trigger-text');
+const expiryOptions = document.querySelectorAll('.expiry-option');
+
+function setExpiryValue(value, label) {
+  if (expirySelect) expirySelect.value = value;
+  if (expiryTriggerText) expiryTriggerText.textContent = label;
+  expiryOptions.forEach((opt) => {
+    const selected = opt.getAttribute('data-value') === value;
+    opt.classList.toggle('is-selected', selected);
+    opt.setAttribute('aria-selected', String(selected));
+  });
+}
+
+function closeExpiryDropdown() {
+  if (!expiryDropdown || !expiryTrigger) return;
+  expiryDropdown.classList.remove('is-open');
+  expiryTrigger.setAttribute('aria-expanded', 'false');
+}
+
+if (expiryTrigger && expiryDropdown) {
+  expiryTrigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = expiryDropdown.classList.toggle('is-open');
+    expiryTrigger.setAttribute('aria-expanded', String(isOpen));
+  });
+
+  expiryOptions.forEach((opt) => {
+    opt.addEventListener('click', () => {
+      const val = opt.getAttribute('data-value') || 'never';
+      const label = opt.getAttribute('data-label') || 'Never';
+      setExpiryValue(val, label);
+      closeExpiryDropdown();
+    });
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!expiryDropdown.contains(e.target)) {
+      closeExpiryDropdown();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeExpiryDropdown();
+  });
+}
 const submitBtn = document.getElementById('submit-btn');
 const pasteBtn = document.getElementById('paste-btn');
-const quickCreateBtn = document.getElementById('quick-create-btn');
+const authLoggedOut = document.getElementById('auth-logged-out');
+const authLoggedIn = document.getElementById('auth-logged-in');
+const navUserAvatar = document.getElementById('nav-user-avatar');
+const navUserName = document.getElementById('nav-user-name');
+const logoutBtn = document.getElementById('logout-btn');
+const linksAuthCta = document.getElementById('links-auth-cta');
 const heroCtaBtn = document.getElementById('hero-cta-btn');
 const heroSection = document.getElementById('hero-section');
 const truchetCanvas = document.getElementById('truchet-canvas');
@@ -26,6 +79,7 @@ const resultBanner = document.getElementById('result-banner');
 const resultLink = document.getElementById('result-link');
 const copyResultBtn = document.getElementById('copy-result-btn');
 const openResultBtn = document.getElementById('open-result-btn');
+const deleteResultBtn = document.getElementById('delete-result-btn');
 const linksList = document.getElementById('links-list');
 const linksEmpty = document.getElementById('links-empty');
 const emptyTitle = document.getElementById('empty-title');
@@ -214,6 +268,8 @@ if (heroCtaBtn) {
 originPrefix.textContent = `${window.location.host}/`;
 
 let allLinks = [];
+let currentUser = null;
+let lastCreatedCode = null;
 let toastTimer;
 
 function showToast(message) {
@@ -265,6 +321,16 @@ function focusUrlInput() {
 }
 
 function renderLinks(links) {
+  if (!currentUser) {
+    linksList.innerHTML = '';
+    emptyTitle.textContent = 'Sign in to view your links';
+    emptyDesc.textContent = 'Each account has its own private link directory and click analytics.';
+    if (linksAuthCta) linksAuthCta.hidden = false;
+    linksEmpty.hidden = false;
+    return;
+  }
+
+  if (linksAuthCta) linksAuthCta.hidden = true;
   const query = searchInput.value.trim().toLowerCase();
   const filtered = query
     ? links.filter(
@@ -318,6 +384,16 @@ function renderLinks(links) {
 
     top.append(shortA, timeSpan);
 
+    if (item.expiresAt) {
+      const expSpan = document.createElement('span');
+      expSpan.className = 'expiry-badge';
+      const expTime = new Date(item.expiresAt).getTime();
+      expSpan.textContent = expTime <= Date.now()
+        ? 'Expired'
+        : `Expires ${new Date(item.expiresAt).toLocaleDateString()}`;
+      top.append(expSpan);
+    }
+
     const origP = document.createElement('p');
     origP.className = 'link-original';
     origP.title = item.originalUrl;
@@ -343,9 +419,26 @@ function renderLinks(links) {
     deleteBtn.className = 'btn-pill-danger';
     deleteBtn.textContent = 'Delete';
     deleteBtn.addEventListener('click', async () => {
-      await fetch(`/api/links/${encodeURIComponent(item.code)}`, { method: 'DELETE' });
-      showToast('Link deleted');
-      await loadLinks();
+      deleteBtn.disabled = true;
+      try {
+        const res = await fetch(`/api/links/${encodeURIComponent(item.code)}`, {
+          method: 'DELETE',
+        });
+        if (!res.ok) {
+          showToast('Could not delete link');
+          return;
+        }
+        if (lastCreatedCode === item.code) {
+          lastCreatedCode = null;
+          resultBanner.hidden = true;
+        }
+        showToast('Link deleted');
+        await loadLinks();
+      } catch {
+        showToast('Network error deleting link');
+      } finally {
+        deleteBtn.disabled = false;
+      }
     });
 
     actions.append(clicksBadge, copyBtn, deleteBtn);
@@ -355,9 +448,44 @@ function renderLinks(links) {
   observeReveals(linksList);
 }
 
+async function loadCurrentUser() {
+  try {
+    const res = await fetch('/api/auth/me');
+    if (res.ok) {
+      const data = await res.json();
+      currentUser = data.user ?? null;
+    } else {
+      currentUser = null;
+    }
+  } catch {
+    currentUser = null;
+  }
+
+  if (currentUser) {
+    if (authLoggedOut) authLoggedOut.hidden = true;
+    if (authLoggedIn) authLoggedIn.hidden = false;
+    if (navUserName) navUserName.textContent = currentUser.name;
+    if (navUserAvatar) navUserAvatar.textContent = (currentUser.name || 'U').trim().charAt(0).toUpperCase();
+  } else {
+    if (authLoggedOut) authLoggedOut.hidden = false;
+    if (authLoggedIn) authLoggedIn.hidden = true;
+  }
+}
+
 async function loadLinks() {
+  if (!currentUser) {
+    allLinks = [];
+    renderLinks([]);
+    return;
+  }
   try {
     const res = await fetch('/api/links');
+    if (res.status === 401) {
+      currentUser = null;
+      allLinks = [];
+      renderLinks([]);
+      return;
+    }
     if (!res.ok) return;
     const data = await res.json();
     allLinks = data.links ?? [];
@@ -485,7 +613,16 @@ customCodeInput.addEventListener('input', () => {
   validateAliasField();
 });
 
-quickCreateBtn.addEventListener('click', focusUrlInput);
+if (logoutBtn) {
+  logoutBtn.addEventListener('click', async () => {
+    await fetch('/api/auth/logout', { method: 'POST' });
+    currentUser = null;
+    allLinks = [];
+    await loadCurrentUser();
+    renderLinks([]);
+    showToast('Logged out');
+  });
+}
 
 document.addEventListener('keydown', (e) => {
   if (
@@ -540,6 +677,7 @@ form.addEventListener('submit', async (event) => {
     const payload = {
       url: urlInput.value.trim(),
       customCode: customCodeInput.value.trim() || undefined,
+      expiresIn: expirySelect ? expirySelect.value : 'never',
     };
 
     const res = await fetch('/api/shorten', {
@@ -549,11 +687,16 @@ form.addEventListener('submit', async (event) => {
     });
 
     const data = await res.json();
+    if (res.status === 401) {
+      showError('Please log in to create and save short links.');
+      return;
+    }
     if (!res.ok) {
       showError(data.error || 'Failed to shorten URL.');
       return;
     }
 
+    lastCreatedCode = data.code;
     resultLink.href = data.shortUrl;
     resultLink.textContent = data.shortUrl;
     openResultBtn.href = data.shortUrl;
@@ -561,12 +704,13 @@ form.addEventListener('submit', async (event) => {
 
     urlInput.value = '';
     customCodeInput.value = '';
+    setExpiryValue('never', 'Never');
     urlShell.classList.remove('is-invalid', 'is-valid');
     aliasShell.classList.remove('is-invalid', 'is-valid');
     urlHint.textContent = '';
     aliasHint.textContent = '';
     showToast('Short link created');
-    await loadLinks();
+    await loadCurrentUser().then(loadLinks);
   } catch {
     showError('Network error. Please make sure the server is running.');
   } finally {
@@ -580,11 +724,35 @@ copyResultBtn.addEventListener('click', () => {
   }
 });
 
+if (deleteResultBtn) {
+  deleteResultBtn.addEventListener('click', async () => {
+    if (!lastCreatedCode) return;
+    deleteResultBtn.disabled = true;
+    try {
+      const res = await fetch(`/api/links/${encodeURIComponent(lastCreatedCode)}`, {
+        method: 'DELETE',
+      });
+      if (!res.ok) {
+        showToast('Could not delete link');
+        return;
+      }
+      lastCreatedCode = null;
+      resultBanner.hidden = true;
+      showToast('Link deleted');
+      await loadLinks();
+    } catch {
+      showToast('Network error deleting link');
+    } finally {
+      deleteResultBtn.disabled = false;
+    }
+  });
+}
+
 searchInput.addEventListener('input', () => renderLinks(allLinks));
 refreshBtn.addEventListener('click', () => {
-  loadLinks();
+  loadCurrentUser().then(loadLinks);
   showToast('Click counts refreshed');
 });
 window.addEventListener('focus', loadLinks);
 
-loadLinks();
+loadCurrentUser().then(loadLinks);

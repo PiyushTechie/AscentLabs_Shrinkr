@@ -64,18 +64,31 @@
         </a>
       </div>
 
-      <button type="button" id="quick-create-btn" class="flow-btn flow-btn-sm" title="Focus URL input (Press /)">
-        <svg class="flow-arr-left" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="5" y1="12" x2="19" y2="12" />
-          <polyline points="12 5 19 12 12 19" />
-        </svg>
-        <span class="flow-text">Create link</span>
-        <span class="flow-circle" aria-hidden="true"></span>
-        <svg class="flow-arr-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="5" y1="12" x2="19" y2="12" />
-          <polyline points="12 5 19 12 12 19" />
-        </svg>
-      </button>
+      <div class="nav-auth-group">
+        <div id="auth-logged-out" class="nav-auth-actions">
+          <a href="/login" class="btn-pill-outline">Log in</a>
+          <a href="/signup" class="flow-btn flow-btn-sm flow-btn-cobalt">
+            <svg class="flow-arr-left" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+            <span class="flow-text">Sign up</span>
+            <span class="flow-circle" aria-hidden="true"></span>
+            <svg class="flow-arr-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          </a>
+        </div>
+
+        <div id="auth-logged-in" class="nav-auth-actions" hidden>
+          <span class="user-pill">
+            <span id="nav-user-avatar" class="user-avatar" aria-hidden="true"></span>
+            <span id="nav-user-name" class="user-name"></span>
+          </span>
+          <button type="button" id="logout-btn" class="btn-pill-outline">Log out</button>
+        </div>
+      </div>
     </nav>
   </header>
 
@@ -205,6 +218,55 @@
               </div>
             </div>
 
+            <div class="field-group expiry-group">
+              <label id="expiry-label" for="expiry-trigger">Expires</label>
+              <div class="expiry-dropdown" id="expiry-dropdown">
+                <input type="hidden" id="expiry-select" name="expiresIn" value="never" />
+                <button
+                  type="button"
+                  id="expiry-trigger"
+                  class="expiry-trigger"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                  aria-labelledby="expiry-label expiry-trigger-text"
+                >
+                  <span class="expiry-trigger-left">
+                    <svg class="expiry-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10" />
+                      <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                    <span id="expiry-trigger-text">Never</span>
+                  </span>
+                  <svg class="expiry-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </button>
+
+                <ul id="expiry-menu" class="expiry-menu" role="listbox" aria-labelledby="expiry-label">
+                  <li role="option" class="expiry-option is-selected" data-value="never" data-label="Never" aria-selected="true">
+                    <span>Never</span>
+                    <span class="expiry-opt-tag">&infin;</span>
+                  </li>
+                  <li role="option" class="expiry-option" data-value="1h" data-label="1 hour" aria-selected="false">
+                    <span>1 hour</span>
+                    <span class="expiry-opt-tag">60m</span>
+                  </li>
+                  <li role="option" class="expiry-option" data-value="24h" data-label="24 hours" aria-selected="false">
+                    <span>24 hours</span>
+                    <span class="expiry-opt-tag">1d</span>
+                  </li>
+                  <li role="option" class="expiry-option" data-value="7d" data-label="7 days" aria-selected="false">
+                    <span>7 days</span>
+                    <span class="expiry-opt-tag">7d</span>
+                  </li>
+                  <li role="option" class="expiry-option" data-value="30d" data-label="30 days" aria-selected="false">
+                    <span>30 days</span>
+                    <span class="expiry-opt-tag">30d</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
             <button type="submit" id="submit-btn" class="btn-circle-pill">
               <span class="btn-cp-bg" aria-hidden="true"></span>
               <span class="btn-cp-label">Shrink URL</span>
@@ -235,6 +297,7 @@
                 <line x1="10" y1="14" x2="21" y2="3" />
               </svg>
             </a>
+            <button type="button" id="delete-result-btn" class="btn-pill-danger">Delete</button>
           </div>
         </div>
       </div>
@@ -273,6 +336,10 @@
         </div>
         <p id="empty-title" class="empty-title">No links created yet</p>
         <p id="empty-desc" class="empty-desc">Paste a destination URL above to generate your first short link.</p>
+        <div id="links-auth-cta" class="empty-auth-cta" hidden>
+          <a href="/login" class="btn-pill-accent">Log in</a>
+          <a href="/signup" class="btn-pill-outline">Create account</a>
+        </div>
       </div>
 
       <ul id="links-list" class="links-list"></ul>
@@ -586,7 +653,7 @@
             </svg>
           </button>
           <div class="faq-panel" hidden>
-            <p>No. Created links are saved persistently in the backend store and remain active indefinitely until you explicitly delete them from your links list.</p>
+            <p>By default, links never expire and stay active until you delete them. You can also choose an expiration window (1 hour, 24 hours, 7 days, or 30 days) when creating a link, after which it automatically stops redirecting.</p>
           </div>
         </div>
 

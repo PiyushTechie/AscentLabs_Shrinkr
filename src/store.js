@@ -1,116 +1,105 @@
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
-import path from 'node:path';
+function toPublicLink(doc) {
+  if (!doc) return null;
+  return {
+    code: doc.code,
+    originalUrl: doc.originalUrl,
+    ownerId: doc.ownerId ?? null,
+    clicks: doc.clicks ?? 0,
+    createdAt: doc.createdAt instanceof Date ? doc.createdAt.toISOString() : doc.createdAt,
+    lastClickedAt:
+      doc.lastClickedAt instanceof Date
+        ? doc.lastClickedAt.toISOString()
+        : (doc.lastClickedAt ?? null),
+    expiresAt:
+      doc.expiresAt instanceof Date
+        ? doc.expiresAt.toISOString()
+        : (doc.expiresAt ?? null),
+  };
+}
 
 /**
- * File-backed JSON store for shortened links.
- * Uses an in-memory map for fast lookups and a serialized atomic write queue.
+ * MongoDB-backed store for shortened links.
  */
 export class LinkStore {
   /**
-   * @param {string} filePath
+   * @param {import('mongodb').Collection} collection
    */
-  constructor(filePath) {
-    this.filePath = filePath;
-    this.links = new Map();
-    this._writeQueue = Promise.resolve();
-  }
-
-  async init() {
-    await mkdir(path.dirname(this.filePath), { recursive: true });
-    try {
-      const raw = await readFile(this.filePath, 'utf8');
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        for (const item of parsed) {
-          if (item && typeof item.code === 'string') {
-            this.links.set(item.code, item);
-          }
-        }
-      }
-    } catch (err) {
-      if (err.code !== 'ENOENT') {
-        throw err;
-      }
-      await this._persist();
-    }
+  constructor(collection) {
+    this.collection = collection;
   }
 
   /**
-   * Persist current links atomically via a temp file.
-   * @returns {Promise<void>}
+   * Return all links owned by a specific user, sorted newest first.
+   * @param {string} ownerId
    */
-  _persist() {
-    const snapshot = JSON.stringify(this.getAll(), null, 2);
-    const tmpPath = `${this.filePath}.tmp`;
-    this._writeQueue = this._writeQueue.then(async () => {
-      await writeFile(tmpPath, snapshot, 'utf8');
-      await rename(tmpPath, this.filePath);
-    });
-    return this._writeQueue;
-  }
-
-  /**
-   * Return all links sorted newest first.
-   */
-  getAll() {
-    return Array.from(this.links.values()).sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    );
+  async getAllByOwner(ownerId) {
+    const docs = await this.collection
+      .find({ ownerId })
+      .sort({ createdAt: -1 })
+      .toArray();
+    return docs.map(toPublicLink);
   }
 
   /**
    * @param {string} code
    */
-  getByCode(code) {
-    return this.links.get(code) ?? null;
+  async getByCode(code) {
+    const doc = await this.collection.findOne({ code });
+    return toPublicLink(doc);
   }
 
   /**
-   * @param {{ code: string, originalUrl: string }} entry
+   * @param {{ code: string, originalUrl: string, ownerId?: string | null, expiresAt?: Date | null }} entry
    */
-  async create({ code, originalUrl }) {
-    if (this.links.has(code)) {
-      const err = new Error(`Short code "${code}" is already in use.`);
-      err.code = 'DUPLICATE_CODE';
-      throw err;
-    }
-
-    const record = {
+  async create({ code, originalUrl, ownerId = null, expiresAt = null }) {
+    const doc = {
       code,
       originalUrl,
+      ownerId,
       clicks: 0,
-      createdAt: new Date().toISOString(),
+      createdAt: new Date(),
       lastClickedAt: null,
+      expiresAt,
     };
-    this.links.set(code, record);
-    await this._persist();
-    return record;
+
+    try {
+      await this.collection.insertOne(doc);
+      return toPublicLink(doc);
+    } catch (err) {
+      if (err.code === 11000) {
+        const dup = new Error(`Short code "${code}" is already in use.`);
+        dup.code = 'DUPLICATE_CODE';
+        throw dup;
+      }
+      throw err;
+    }
   }
 
   /**
-   * Increment click count and update timestamp for a link.
+   * Atomically increment click count and update timestamp for a link.
    * @param {string} code
    */
   async incrementClick(code) {
-    const record = this.links.get(code);
-    if (!record) return null;
-
-    record.clicks += 1;
-    record.lastClickedAt = new Date().toISOString();
-    await this._persist();
-    return record;
+    const result = await this.collection.findOneAndUpdate(
+      { code },
+      { $inc: { clicks: 1 }, $set: { lastClickedAt: new Date() } },
+      { returnDocument: 'after' }
+    );
+    return toPublicLink(result);
   }
 
   /**
-   * Delete a link by code.
+   * Delete a link by code, verifying ownership when ownerId is provided.
    * @param {string} code
-   * @returns {Promise<boolean>}
+   * @param {string} [ownerId]
+   * @returns {Promise<'DELETED' | 'NOT_FOUND' | 'FORBIDDEN'>}
    */
-  async remove(code) {
-    const existed = this.links.delete(code);
-    if (existed) {
-      await this._persist();
-    }
-    return existed;
+  async remove(code, ownerId) {
+    const record = await this.collection.findOne({ code });
+    if (!record) return 'NOT_FOUND';
+    if (ownerId && record.ownerId !== ownerId) return 'FORBIDDEN';
+
+    await this.collection.deleteOne({ code });
+    return 'DELETED';
   }
 }

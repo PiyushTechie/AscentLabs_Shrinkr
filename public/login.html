@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log in — SHRINKR.</title>
+  <link rel="icon" type="image/png" href="/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="auth-body">
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <main class="auth-shell">
+    <a href="/" class="auth-logo-link" aria-label="Back to SHRINKR home">
+      <img src="/logo.png" alt="SHRINKR." class="brand-logo" />
+    </a>
+
+    <section class="card auth-card" aria-labelledby="login-heading">
+      <h1 id="login-heading">Welcome back</h1>
+      <p class="auth-subtitle">Log in to manage your shortened links and track clicks.</p>
+
+      <form id="auth-form" data-mode="login" novalidate>
+        <div class="field-group">
+          <div class="label-row">
+            <label for="email-input">Email</label>
+            <span id="email-hint" class="field-hint"></span>
+          </div>
+          <div class="custom-input-shell" id="email-shell">
+            <input
+              id="email-input"
+              name="email"
+              type="email"
+              class="custom-input auth-input"
+              placeholder="you@example.com"
+              autocomplete="email"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="label-row">
+            <label for="password-input">Password</label>
+            <span id="password-hint" class="field-hint"></span>
+          </div>
+          <div class="custom-input-shell" id="password-shell">
+            <input
+              id="password-input"
+              name="password"
+              type="password"
+              class="custom-input auth-input"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              required
+            />
+            <button type="button" id="toggle-password-btn" class="input-trailing-btn" aria-label="Show password">
+              Show
+            </button>
+          </div>
+        </div>
+
+        <p id="auth-error" class="error-msg" role="alert" hidden></p>
+
+        <button type="submit" id="auth-submit" class="flow-btn flow-btn-cobalt auth-flow-submit">
+          <svg class="flow-arr-left" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+          <span class="flow-text">Log in</span>
+          <span class="flow-circle" aria-hidden="true"></span>
+          <svg class="flow-arr-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+        </button>
+      </form>
+
+      <p class="auth-switch">
+        Don&apos;t have an account? <a href="/signup">Sign up</a>
+      </p>
+    </section>
+  </main>
+
+  <script type="module" src="/auth.js"></script>
+</body>
+</html>
